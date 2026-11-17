@@ -73,9 +73,12 @@ target_link_options(${TARGET} PUBLIC "LINKER:--wrap=free")
 # libcrypto-benchmark.a is built with LTO objects, optimize them at link time
 target_link_options(${TARGET} PUBLIC -flto)
 
-# Add the standard library to the build
+# Add the standard library to the build; pico_multicore lets a library under test start the second
+# core (multicore_launch_core1*). Unused, it changes no code in flash: only the SDK's default core 1
+# stack (2 KB, NOLOAD) gets reserved in SCRATCH_X, and the linker may order the RAM veneers differently
 target_link_libraries(${TARGET}
-        pico_stdlib)
+        pico_stdlib
+        pico_multicore)
 
 # Add the standard include files to the build
 target_include_directories(${TARGET} PRIVATE
