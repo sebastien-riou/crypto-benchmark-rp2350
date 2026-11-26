@@ -68,46 +68,11 @@ void LBMK_clear_caches(){
     __isb();
 }
 
-static volatile uint64_t heap_usage;
-static volatile uint64_t heap_peak_usage;
-void LBMK_init_heap_usage(){
-    heap_usage = 0;
-    heap_peak_usage = 0;
-}
-uint64_t LBMK_get_heap_usage(){
-    if(heap_usage > heap_peak_usage) heap_peak_usage = heap_usage;
-    return heap_peak_usage;
-}
+// heap use: LBMK_init_heap_usage, LBMK_get_heap_usage and the malloc wrappers are in
+// ../crypto-benchmark/common/lbmk_heap.c (CMakeLists.txt)
 #include <stdlib.h>
-#include <malloc.h>
-extern void *REAL_FUNC(malloc)(size_t size);
-extern void *REAL_FUNC(calloc)(size_t count, size_t size);
-extern void *REAL_FUNC(realloc)(void *mem, size_t size);
-extern void REAL_FUNC(free)(void *mem);
-void *WRAPPER_FUNC(malloc)(size_t size) {
-    void *rc = REAL_FUNC(malloc)(size);
-    if(rc) heap_usage+=malloc_usable_size(rc);
-    return rc;
-}
-
-void *WRAPPER_FUNC(calloc)(size_t count, size_t size) {
-    void *rc = REAL_FUNC(calloc)(count, size);
-    if(rc) heap_usage+=malloc_usable_size(rc);
-    return rc;
-}
-
-void *WRAPPER_FUNC(realloc)(void *mem, size_t size) {
-    heap_usage -= malloc_usable_size(mem);
-    void *rc = REAL_FUNC(realloc)(mem, size);
-    if(rc) heap_usage += malloc_usable_size(rc);
-    return rc;
-}
-
-void WRAPPER_FUNC(free)(void *mem) {
-    if(heap_usage > heap_peak_usage) heap_peak_usage = heap_usage;
-    heap_usage -= malloc_usable_size(mem);
-    REAL_FUNC(free)(mem);
-}
+void LBMK_init_heap_usage();
+uint64_t LBMK_get_heap_usage();
 
 void test_malloc(){
     while(1){

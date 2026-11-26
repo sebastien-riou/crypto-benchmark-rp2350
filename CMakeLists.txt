@@ -43,7 +43,8 @@ pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(${TARGET} crypto-benchmark-rp2350.c )
+# lbmk_heap.c: heap use, the same on every board (needs the --wrap options below)
+add_executable(${TARGET} crypto-benchmark-rp2350.c ${CMAKE_CURRENT_SOURCE_DIR}/../crypto-benchmark/common/lbmk_heap.c )
 
 pico_set_program_name(${TARGET} "crypto-benchmark-rp2350")
 pico_set_program_version(${TARGET} "0.1")
