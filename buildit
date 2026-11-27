@@ -10,7 +10,9 @@ EXTERNAL_TOOLCHAIN=""
 set -ex
 
 CPU=${1:-rv32imcb}
-PRESET=${2:-Release}
+# Debug (-Og -g), as lean-bsp-pico2 builds: the libraries' LTO code keeps the optimization it was compiled with,
+# only this firmware's own code (and pico-sdk's) is built -Og
+PRESET=${2:-Debug}
 
 case $CPU in
 
