@@ -1,5 +1,37 @@
 # crypto-benchmark-rp2350
+
+> [!WARNING]
+> **Deprecated.** This repository is no longer maintained. crypto-benchmark now runs on the Raspberry Pi Pico 2, on
+> both its Cortex-M33 and its Hazard3 RISC-V cores, as a [lean-bsp](https://github.com/sebastien-riou/lean-bsp)
+> application: [crypto-benchmark](https://github.com/sebastien-riou/crypto-benchmark)'s board glue built with
+> [lean-bsp-pico2](https://github.com/sebastien-riou/lean-bsp-pico2), a board support package shared by every
+> lean-bsp application. Follow crypto-benchmark's README, section
+> ["Benchmarking on a board"](https://github.com/sebastien-riou/crypto-benchmark#benchmarking-on-a-board).
+>
+> Compared with this project, that build runs the same machine code for every benchmarked function, with the same
+> outputs, stack, heap and footprint; average cycle counts moved by less than 1 %, from where the code sits relative
+> to the XIP cache. It runs a benchmark on one core: this repository's two-core sets (`2xcortex-m33`, `2xrv32imcb`) wait for
+> helper cores in lean-bsp. This repository stays as it was, for reference.
+
 Integration of [crypto-benchmark](https://github.com/sebastien-riou/crypto-benchmark) on [Raspberry Pi pico2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/) board.
+
+## Instead: the lean-bsp build
+
+With `lean-bsp`, `lean-bsp-pico2` (and its pico-sdk) and [lean-hwbridge](https://github.com/sebastien-riou/lean-hwbridge)
+set up as crypto-benchmark's README describes, from the `crypto-benchmark` directory, for example:
+
+````
+pipenv run python benchmark.py --hw-platform pico2 --cores cortex-m33 --lib pqm4 --algo mldsa --pset 87
+pipenv run python benchmark.py --hw-platform pico2 --cores rv32imcb --lib pqrv --algo mldsa --pset 87
+````
+
+The results carry the board's name in lean-bsp followed by the core, `pico2-cortex-m33` and `pico2-rv32imcb`, where
+this repository's carried `rp2350-cortex-m33` and `rp2350-rv32imcb`. Since lean-benchmark v0.0.12 the Cortex-M33
+build clears the XIP cache before each timed operation, as this repository's `LBMK_clear_caches` meant to but never
+did there (link-time optimisation dropped it; the RISC-V build did clear it), so Cortex-M33 cycle counts are higher
+than this repository's.
+
+The instructions below are this repository's own, kept as they were.
 
 ## Dependencies
 
