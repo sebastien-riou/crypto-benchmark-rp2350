@@ -1,7 +1,9 @@
-# crypto-benchmark-rp2350
+# crypto-benchmark-rp2350 (deprecated)
 
 > [!WARNING]
-> **Deprecated.** This repository is no longer maintained. crypto-benchmark now runs on the Raspberry Pi Pico 2, on
+> **Deprecated: this repository is no longer maintained; do not use it for new results.**
+>
+> crypto-benchmark now runs on the Raspberry Pi Pico 2, on
 > both its Cortex-M33 and its Hazard3 RISC-V cores, as a [lean-bsp](https://github.com/sebastien-riou/lean-bsp)
 > application: [crypto-benchmark](https://github.com/sebastien-riou/crypto-benchmark)'s board glue built with
 > [lean-bsp-pico2](https://github.com/sebastien-riou/lean-bsp-pico2), a board support package shared by every
@@ -10,8 +12,8 @@
 >
 > Compared with this project, that build runs the same machine code for every benchmarked function, with the same
 > outputs, stack, heap and footprint; average cycle counts moved by less than 1 %, from where the code sits relative
-> to the XIP cache. It runs a benchmark on one core: this repository's two-core sets (`2xcortex-m33`, `2xrv32imcb`) wait for
-> helper cores in lean-bsp. This repository stays as it was, for reference.
+> to the XIP cache. The two-core sets (`2xcortex-m33`, `2xrv32imcb`) run there too, on lean-bsp's helper cores,
+> since 2026-11-30. This repository stays as it was, for reference.
 
 Integration of [crypto-benchmark](https://github.com/sebastien-riou/crypto-benchmark) on [Raspberry Pi pico2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/) board.
 
@@ -31,16 +33,20 @@ build clears the XIP cache before each timed operation, as this repository's `LB
 did there (link-time optimisation dropped it; the RISC-V build did clear it), so Cortex-M33 cycle counts are higher
 than this repository's.
 
-The instructions below are this repository's own, kept as they were.
+## Deprecated: this repository's own instructions
 
-## Dependencies
+> [!CAUTION]
+> Kept as they were, for reference only. Current crypto-benchmark no longer sets up or runs this repository: the
+> last release that does is crypto-benchmark v0.0.19, with this repository at its tag `crypto-benchmark-0.0.18`.
 
-### Cmake
+### Dependencies
+
+#### Cmake
 ````
 sudo apt-get install cmake
 ````
 
-### ARM & RISC-V Toolchains
+#### ARM & RISC-V Toolchains
 The toolchains `arm-none-eabi-gcc` and `riscv-none-elf-gcc` are needed in the `PATH`.
 
 This projected as been tested on Ubuntu 24.04 with: 
@@ -49,7 +55,7 @@ This projected as been tested on Ubuntu 24.04 with:
 
 The `buildit` script will download them if they are not found on the path (it searches for any `arm-none-eabi-gcc` and any `riscv-none-elf-gcc`).
 
-### Other repositories
+#### Other repositories
 This repo is set up as an add-on of [crypto-benchmark](https://github.com/sebastien-riou/crypto-benchmark)'s
 `initial-setup`, which clones+builds it (and `pico-sdk`, via `./setup-pico-sdk`)
 along with `crypto-benchmark`'s own library for its targets:
@@ -58,7 +64,7 @@ cd ../crypto-benchmark
 ./initial-setup --level=custom --addons=crypto-benchmark-rp2350
 ````
 
-### picotool
+#### picotool
 `./flash` and `./run` need `picotool` with USB support in `picotool/`. `./buildit` builds it on its
 first run with `./setup-picotool`, which needs the libusb development files:
 ````
@@ -67,10 +73,10 @@ sudo apt install libusb-1.0-0-dev pkg-config
 Otherwise pico-sdk would build its own `picotool` there, without USB support: it can neither load
 nor reset a board.
 
-## How to build
+### How to build
 Choose which one to build.
 
-### Build for RISC-V RV32IMC AKA Hazard3
+#### Build for RISC-V RV32IMC AKA Hazard3
 Build benchmark lib, for example:
 ````
 cd ../crypto-benchmark
@@ -84,7 +90,7 @@ Then build the test firmware:
 ./buildit rv32imcb
 ````
 
-### Build for ARM Cortex-M33
+#### Build for ARM Cortex-M33
 Build benchmark lib, for example:
 ````
 cd ../crypto-benchmark
@@ -98,13 +104,13 @@ Then build the test firmware:
 ./buildit cortex-m33
 ````
 
-## Flash the board
+### Flash the board
 The flash the latest firmware you built
 ````
 ./flash
 ````
 
-## How to run the benchmark
+### How to run the benchmark
 Print the USB serial device to connect to (the CDC interface the RP2350 itself serves):
 
 ````
